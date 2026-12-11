@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: devboard
+      POSTGRES_USER: devboard
+      POSTGRES_PASSWORD: devboard
+    volumes:
+      - ./init/postgres:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devboard -d devboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  devboard-backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      POSTGRES_URL: postgres://devboard:devboard@postgres:5432/devboard?sslmode=disable
+      OTEL_SDK_DISABLED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  devboard-ai:
+    build: ./ai-service
+    environment:
+      PORT: "3005"
+      TASK_SERVICE_URL: http://devboard-backend:8080
+      MODEL_API_BASE: http://host.docker.internal:11434
+      MODEL_NAME: llama3.2:1b
+      OTEL_SDK_DISABLED: "true"
+    depends_on:
+      - devboard-backend
+
+  devboard-frontend:
+    build: ./frontend
+    ports:
+      - "8081:8080"
+    depends_on:
+      - devboard-backend
+      - devboard-ai
+
+volumes:
+  pgdata:

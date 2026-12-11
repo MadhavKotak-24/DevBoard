@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devboard-frontend
+  namespace: devboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: devboard-frontend
+  template:
+    metadata:
+      labels:
+        app: devboard-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: madhavkotak/devboard-frontend:v0.1
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devboard-frontend
+  namespace: devboard
+spec:
+  type: LoadBalancer
+  selector:
+    app: devboard-frontend
+  ports:
+    - port: 80
+      targetPort: 8080

@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devboard-ai
+  namespace: devboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: devboard-ai
+  template:
+    metadata:
+      labels:
+        app: devboard-ai
+    spec:
+      containers:
+        - name: ai-service
+          image: madhavkotak/devboard-ai:v0.1
+          ports:
+            - containerPort: 3005
+          env:
+            - name: PORT
+              value: "3005"
+            - name: TASK_SERVICE_URL
+              value: "http://devboard-backend:8080"
+            - name: MODEL_API_BASE
+              value: "http://ollama:11434"
+            - name: MODEL_NAME
+              value: "llama3.2:1b"
+          readinessProbe:
+            tcpSocket:
+              port: 3005
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devboard-ai
+  namespace: devboard
+spec:
+  selector:
+    app: devboard-ai
+  ports:
+    - port: 3005
+      targetPort: 3005
