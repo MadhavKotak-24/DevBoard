@@ -40,7 +40,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: cd ai-service && pip install -r requirements.txt pytest && pytest
+      - run: cd ai-service && pip install -r requirements.txt pytest && python -m pytest
 
   build-and-push:
     needs: checks

@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_GITHUB_USERNAME/devboard.git
+    repoURL: https://github.com/MadhavKotak-24/DevBoard.git
     targetRevision: main
     path: k8s
   destination:
