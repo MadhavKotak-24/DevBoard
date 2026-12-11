@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ai-service
-          image: madhavkotak/devboard-ai:v0.1
+          image: madhavkotak/devboard-ai:13cf72aca30aab3160b14fc9ebf6d99441e8cb3d
           ports:
             - containerPort: 3005
           env:

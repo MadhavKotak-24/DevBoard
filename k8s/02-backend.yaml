@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: madhavkotak/devboard-backend:v0.1
+          image: madhavkotak/devboard-backend:13cf72aca30aab3160b14fc9ebf6d99441e8cb3d
           ports:
             - containerPort: 8080
           env:
