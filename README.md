@@ -1,5 +1,7 @@
 # DevBoard — Cloud-Native Task Tracker & AI Assistant on AWS EKS
 
+> **Video Walkthrough:** [Watch the full AWS EKS deployment & architecture walkthrough](https://drive.google.com/file/d/1SUD67MzHifx8stoVXs2dDN-xaSHBrkZa/view?usp=sharing)
+
 DevBoard is a 3-tier task tracker (projects, Kanban board, search, and a self-hosted AI assistant) built end-to-end from multi-stage Docker containers to a production-style AWS EKS deployment with GitOps, automated CI/CD, secrets management, and observability.
 
 ## Architecture

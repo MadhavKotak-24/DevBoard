@@ -12,6 +12,7 @@ dist/
 # misc
 .DS_Store
 *.local
+*.mp4
 
 # claude's personal scratch notes (local only)
 CLAUDE.md
