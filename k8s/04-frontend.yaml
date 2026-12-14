@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: madhavkotak/devboard-frontend:eb1d8e43e2c29116595dc7df8901c55b09d4fa82
+          image: madhavkotak/devboard-frontend:a4beb9292ccaa6063f20db09ff9c397d001e6aba
           ports:
             - containerPort: 8080
           readinessProbe:
