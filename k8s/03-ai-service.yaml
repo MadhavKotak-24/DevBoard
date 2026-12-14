@@ -24,7 +24,7 @@ spec:
             - name: TASK_SERVICE_URL
               value: "http://devboard-backend:8080"
             - name: MODEL_API_BASE
-              value: "http://ollama:11434"
+              value: "http://ollama:11434/v1"
             - name: MODEL_NAME
               value: "llama3.2:1b"
           readinessProbe:
