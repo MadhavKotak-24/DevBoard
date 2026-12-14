@@ -114,6 +114,23 @@ kubectl port-forward svc/monitoring-kube-prometheus-alertmanager -n monitoring 9
 
 ---
 
+## Issues Faced & How They Were Fixed
+
+1. **Container `localhost` isolation (`dial tcp [::1]:5432: connection refused`)**: Inside a container, `localhost` points to the container itself. Fixed by putting all services on a shared user-defined Docker network (and Compose) and using `@postgres:5432`.
+2. **Nginx startup crash (`host not found in upstream`)**: Nginx resolves `proxy_pass` hostnames at startup. Fixed by matching container/Kubernetes Service names (`devboard-backend`, `devboard-ai`) and starting upstreams first.
+3. **Gunicorn module path (`ModuleNotFoundError: No module named 'main'`)**: `main.py` sits inside `ai-service/app/`. Fixed `CMD` in `ai-service/Dockerfile` to `app.main:app`.
+4. **GitHub Actions `pytest` path (`No module named 'app'`)**: Running bare `pytest` skipped the current directory in `sys.path`. Fixed in `.github/workflows/ci-cd.yml` with `python -m pytest`.
+5. **EKS `kubectl` auth when cluster created by root user**: Creating `devboard-eks` as the root user didn't grant `kubectl` access to the IAM CLI user. Fixed by adding an EKS Access Entry (`AmazonEKSClusterAdminPolicy`) for the IAM user ARN.
+6. **RDS PostgreSQL 16 SSL enforcement (`no pg_hba.conf entry ... no encryption`)**: RDS Postgres 16 rejects `sslmode=disable` by default. Fixed by switching `POSTGRES_URL` (for both seeding and `devboard/db` in Secrets Manager) to `?sslmode=require`.
+7. **ESO CRD version mismatch (`v1beta1` not found)**: The installed External Secrets Operator chart served `external-secrets.io/v1`. Updated `k8s/05-external-secret.yaml` to `v1`.
+8. **PowerShell stripping JSON quotes in `aws secretsmanager`**: Inline `'{"username":...}'` lost inner quotes in PowerShell, causing ESO `key username does not exist`. Fixed by generating JSON with `ConvertTo-Json` to a temporary file (`--secret-string file://secret.json`) and removing it immediately.
+9. **Ollama OpenAI endpoint `404`**: `ai-service` expects `/v1` on `MODEL_API_BASE`. Updated `k8s/03-ai-service.yaml` from `http://ollama:11434` to `http://ollama:11434/v1`.
+10. **ELB & CloudFront edge routing (`504` & missing task data)**:
+    - Browsers with HTTPS-upgrade (Brave) timed out hitting the HTTP-only ELB on port `443`; resolved by putting **CloudFront** in front for edge HTTPS.
+    - CloudFront Origin protocol needed **`HTTP only`** (fixing `504 Gateway Timeout`), and Behavior needed **all HTTP methods (`POST`/`PATCH`/`DELETE`)**, **`CachingDisabled`**, and **`AllViewerExceptHostHeader`** so `?project_id=1` query strings aren't stripped.
+
+---
+
 ## Teardown Order (Avoid Leftover AWS Charges)
 
 1. `kubectl delete -f argocd/devboard-app.yaml` and `kubectl delete ns devboard` *(deletes the AWS ELB cleanly)*.
